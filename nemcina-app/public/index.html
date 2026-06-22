@@ -1,0 +1,1007 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="DeutschAI Pro">
+<meta name="theme-color" content="#1a56db">
+<link rel="manifest" href="/manifest.json">
+<title>DeutschAI Pro — KI-Assistent für Deutschlehrer</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#ffffff;--bg2:#f8f7f4;--bg3:#f0efe9;
+  --txt:#1a1a1a;--txt2:#555;--txt3:#999;
+  --border:#e2e1da;--border2:#ccc;
+  --blue:#1a56db;--blue2:#1344b0;--blue-bg:#e8f0fe;--blue-txt:#1a3a8a;
+  --green:#0d7a4e;--green-bg:#e6f4ee;--green-txt:#0a5c3a;
+  --amber:#b45309;--amber-bg:#fef3c7;--amber-txt:#92400e;
+  --red:#b91c1c;--red-bg:#fee2e2;--red-txt:#991b1b;
+  --purple:#6d28d9;--purple-bg:#ede9fe;--purple-txt:#4c1d95;
+  --r:10px;--rs:6px;--shadow:0 1px 4px rgba(0,0,0,.08);
+}
+@media(prefers-color-scheme:dark){
+  :root{
+    --bg:#1c1c1e;--bg2:#2c2c2e;--bg3:#3a3a3c;
+    --txt:#f2f2f0;--txt2:#aaa;--txt3:#666;
+    --border:#3a3a3c;--border2:#555;
+    --blue:#4f8ef7;--blue2:#3a7aef;--blue-bg:#1a2540;--blue-txt:#93c5fd;
+    --green:#34d399;--green-bg:#062a1e;--green-txt:#6ee7b7;
+    --amber:#fbbf24;--amber-bg:#2a1e06;--amber-txt:#fcd34d;
+    --red:#f87171;--red-bg:#2a0a0a;--red-txt:#fca5a5;
+    --purple:#a78bfa;--purple-bg:#1e1040;--purple-txt:#c4b5fd;
+  }
+}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--txt);min-height:100vh;font-size:15px;line-height:1.6}
+
+/* AUTH SCREEN */
+#authScreen{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;padding:24px;background:linear-gradient(135deg,#1a3a8a 0%,#1a56db 50%,#2563eb 100%)}
+.auth-card{background:#fff;border-radius:20px;padding:32px 28px;width:100%;max-width:400px;box-shadow:0 20px 60px rgba(0,0,0,.2)}
+.auth-logo{text-align:center;margin-bottom:24px}
+.auth-logo .logo-icon{width:64px;height:64px;background:linear-gradient(135deg,#1a3a8a,#1a56db);border-radius:16px;display:inline-flex;align-items:center;justify-content:center;color:#fff;font-size:28px;font-weight:800;margin-bottom:12px}
+.auth-logo h1{font-size:22px;font-weight:700;color:#1a1a1a;margin-bottom:4px}
+.auth-logo p{font-size:13px;color:#666}
+.auth-tabs{display:flex;background:#f5f5f3;border-radius:var(--rs);padding:3px;margin-bottom:20px}
+.auth-tab{flex:1;padding:8px;border:none;background:transparent;border-radius:7px;font-size:13px;color:#666;cursor:pointer;transition:all .15s}
+.auth-tab.active{background:#fff;color:#1a1a1a;font-weight:500;box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.auth-form{display:none}.auth-form.active{display:block}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:12px;color:#555;margin-bottom:4px;font-weight:500}
+.field input{width:100%;border:1.5px solid #ddd;border-radius:var(--rs);padding:10px 12px;font-size:14px;color:#1a1a1a;transition:border .15s;background:#fff}
+.field input:focus{outline:none;border-color:#1a56db}
+.btn-auth{width:100%;background:linear-gradient(135deg,#1a3a8a,#1a56db);color:#fff;border:none;border-radius:var(--rs);padding:12px;font-size:15px;font-weight:600;cursor:pointer;margin-top:4px}
+.btn-auth:hover{opacity:.93}
+.auth-err{background:#fee2e2;color:#991b1b;border-radius:var(--rs);padding:8px 12px;font-size:13px;margin-top:10px;display:none}
+.auth-ok{background:#e6f4ee;color:#0a5c3a;border-radius:var(--rs);padding:8px 12px;font-size:13px;margin-top:10px;display:none}
+.plan-badge{display:inline-block;background:#e8f0fe;color:#1a3a8a;border-radius:20px;padding:3px 10px;font-size:11px;font-weight:600;margin-left:6px}
+.demo-note{text-align:center;margin-top:14px;font-size:12px;color:#888}
+.demo-note a{color:#1a56db;cursor:pointer;text-decoration:none}
+
+/* MAIN APP */
+#mainApp{display:none;flex-direction:column;min-height:100vh}
+
+/* Top bar */
+.topbar{background:var(--blue);color:#fff;padding:10px 16px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100}
+.topbar-left{display:flex;align-items:center;gap:10px}
+.topbar-logo{font-size:17px;font-weight:700;letter-spacing:-.3px}
+.topbar-sub{font-size:11px;opacity:.7}
+.topbar-right{display:flex;align-items:center;gap:8px}
+.lang-btn{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);border-radius:6px;color:#fff;padding:4px 10px;font-size:12px;cursor:pointer}
+.lang-btn:hover{background:rgba(255,255,255,.25)}
+.user-btn{background:rgba(255,255,255,.15);border:none;border-radius:20px;color:#fff;padding:5px 12px;font-size:12px;cursor:pointer;display:flex;align-items:center;gap:5px}
+
+/* Usage bar */
+.usage-bar{background:var(--bg2);border-bottom:1px solid var(--border);padding:8px 16px;display:flex;align-items:center;gap:10px;font-size:12px;color:var(--txt2)}
+.usage-track{flex:1;height:5px;background:var(--border);border-radius:3px;overflow:hidden}
+.usage-fill{height:100%;background:var(--blue);border-radius:3px;transition:width .3s}
+.usage-fill.warn{background:var(--amber)}
+.usage-fill.danger{background:var(--red)}
+
+/* Tabs */
+.tabs{display:flex;gap:0;background:var(--bg2);border-bottom:1px solid var(--border);overflow-x:auto;-webkit-overflow-scrolling:touch}
+.tab{padding:11px 14px;border:none;background:transparent;font-size:13px;color:var(--txt2);cursor:pointer;white-space:nowrap;border-bottom:2px solid transparent;transition:all .15s;display:flex;align-items:center;gap:5px}
+.tab.active{color:var(--blue);border-bottom-color:var(--blue);font-weight:500}
+.tab:hover:not(.active){color:var(--txt);background:var(--bg3)}
+.tab-icon{font-size:15px}
+
+/* Content */
+.content{flex:1;padding:16px;max-width:680px;width:100%;margin:0 auto}
+
+/* Cards */
+.card{background:var(--bg);border:1px solid var(--border);border-radius:var(--r);padding:14px;margin-bottom:12px}
+.card-title{font-size:13px;font-weight:500;color:var(--txt2);margin-bottom:10px;display:flex;align-items:center;gap:6px}
+
+/* Form */
+.fg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:380px){.fg{grid-template-columns:1fr}}
+.fr{margin-bottom:12px}
+.fl{display:block;font-size:12px;color:var(--txt2);margin-bottom:4px}
+select,input[type=text],textarea{width:100%;background:var(--bg);border:1px solid var(--border2);border-radius:var(--rs);padding:9px 11px;font-size:14px;color:var(--txt);-webkit-appearance:none}
+select:focus,input:focus,textarea:focus{outline:2px solid var(--blue);outline-offset:0;border-color:transparent}
+textarea{resize:vertical;min-height:70px;line-height:1.5}
+
+/* Generate btn */
+.btn-gen{width:100%;background:var(--blue);color:#fff;border:none;border-radius:var(--r);padding:13px;font-size:15px;font-weight:500;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;margin-top:6px}
+.btn-gen:hover{background:var(--blue2)}
+.btn-gen:active{transform:scale(.99)}
+.btn-gen:disabled{opacity:.5;cursor:not-allowed}
+
+/* Result */
+.result{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:14px;margin-top:14px}
+.result-hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.result-lbl{font-size:12px;color:var(--txt2);font-weight:500}
+.result-actions{display:flex;gap:6px}
+.btn-icon{background:var(--bg3);border:1px solid var(--border);border-radius:var(--rs);padding:5px 10px;font-size:12px;cursor:pointer;color:var(--txt2)}
+.btn-icon:hover{background:var(--bg2)}
+.result-body{font-size:14px;line-height:1.75;color:var(--txt);white-space:pre-wrap;max-height:500px;overflow-y:auto}
+
+/* Spinner */
+.spin{width:16px;height:16px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:sp .7s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+
+/* Status */
+.status{padding:10px;border-radius:var(--rs);font-size:13px;text-align:center;margin-top:10px}
+.status.err{background:var(--red-bg);color:var(--red-txt)}
+.status.ok{background:var(--green-bg);color:var(--green-txt)}
+.status.loading{color:var(--txt3)}
+
+/* Prompt card */
+.prompt-card{background:var(--purple-bg);border:1px solid var(--purple-txt);border-radius:var(--r);padding:14px;margin-top:14px}
+.prompt-card h4{font-size:12px;font-weight:600;color:var(--purple-txt);margin-bottom:8px;text-transform:uppercase;letter-spacing:.5px}
+.prompt-body{font-size:12px;line-height:1.65;background:var(--bg);border-radius:var(--rs);padding:10px;border:1px solid var(--border);white-space:pre-wrap;color:var(--txt);max-height:200px;overflow-y:auto}
+.prompt-note{font-size:11px;color:var(--txt3);margin-top:6px}
+
+/* Info sections */
+.info-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.info-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:12px;text-align:center}
+.info-card .num{font-size:24px;font-weight:600;color:var(--blue)}
+.info-card .lbl{font-size:11px;color:var(--txt3);margin-top:2px}
+
+/* Upgrade banner */
+.upgrade-banner{background:linear-gradient(135deg,#1a3a8a,#1a56db);color:#fff;border-radius:var(--r);padding:14px;margin-bottom:14px;display:none}
+.upgrade-banner h4{font-size:14px;font-weight:600;margin-bottom:4px}
+.upgrade-banner p{font-size:12px;opacity:.85;margin-bottom:10px}
+.btn-upgrade{background:#fff;color:#1a3a8a;border:none;border-radius:var(--rs);padding:8px 18px;font-size:13px;font-weight:600;cursor:pointer}
+
+/* Pricing */
+.price-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.price-card{border:1px solid var(--border);border-radius:var(--r);padding:16px;text-align:center}
+.price-card.featured{border-color:var(--blue);border-width:2px}
+.price-badge{background:var(--blue-bg);color:var(--blue-txt);font-size:11px;font-weight:600;padding:2px 8px;border-radius:20px;display:inline-block;margin-bottom:8px}
+.price-amount{font-size:28px;font-weight:700;color:var(--txt)}
+.price-period{font-size:12px;color:var(--txt3)}
+.price-features{list-style:none;margin:10px 0;text-align:left}
+.price-features li{font-size:12px;color:var(--txt2);padding:3px 0;display:flex;gap:6px}
+.price-features li::before{content:"✓";color:var(--green);font-weight:600;flex-shrink:0}
+.btn-price{width:100%;background:var(--blue);color:#fff;border:none;border-radius:var(--rs);padding:9px;font-size:13px;font-weight:500;cursor:pointer;margin-top:8px}
+.btn-price.outline{background:transparent;color:var(--blue);border:1px solid var(--blue)}
+
+/* Settings */
+.settings-row{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--border)}
+.settings-row:last-child{border-bottom:none}
+.settings-label{font-size:14px;color:var(--txt)}
+.settings-value{font-size:13px;color:var(--txt2)}
+.btn-logout{width:100%;background:var(--red-bg);color:var(--red-txt);border:1px solid var(--red-txt);border-radius:var(--rs);padding:10px;font-size:14px;cursor:pointer;margin-top:16px}
+</style>
+</head>
+<body>
+
+<!-- AUTH SCREEN -->
+<div id="authScreen">
+  <div class="auth-card">
+    <div class="auth-logo">
+      <div class="logo-icon">DE</div>
+      <h1>DeutschAI Pro</h1>
+      <p id="auth-tagline">KI-Assistent für Deutschlehrer</p>
+    </div>
+    <div class="auth-tabs">
+      <button class="auth-tab active" onclick="switchAuthTab('login')" id="tab-login">Login</button>
+      <button class="auth-tab" onclick="switchAuthTab('register')" id="tab-register">Register</button>
+    </div>
+
+    <!-- LOGIN -->
+    <div class="auth-form active" id="form-login">
+      <div class="field">
+        <label id="lbl-email">E-Mail</label>
+        <input type="email" id="loginEmail" placeholder="name@schule.de" autocomplete="email"/>
+      </div>
+      <div class="field">
+        <label id="lbl-pass">Passwort / Password</label>
+        <input type="password" id="loginPass" placeholder="••••••••" autocomplete="current-password"/>
+      </div>
+      <button class="btn-auth" onclick="doLogin()" id="btnLogin">Anmelden / Sign in</button>
+      <div class="auth-err" id="loginErr"></div>
+      <p class="demo-note" id="demo-note">Demo: <a onclick="fillDemo()">demo@deutschai.pro / demo1234</a></p>
+    </div>
+
+    <!-- REGISTER -->
+    <div class="auth-form" id="form-register">
+      <div class="field">
+        <label id="lbl-name">Name / Meno</label>
+        <input type="text" id="regName" placeholder="Mária Nováková"/>
+      </div>
+      <div class="field">
+        <label>E-Mail</label>
+        <input type="email" id="regEmail" placeholder="name@schule.de"/>
+      </div>
+      <div class="field">
+        <label>Passwort / Password (min. 8)</label>
+        <input type="password" id="regPass" placeholder="••••••••"/>
+      </div>
+      <div class="field">
+        <label id="lbl-school">Schule / Škola</label>
+        <input type="text" id="regSchool" placeholder="ZŠ Bardejov / Gymnasium Wien"/>
+      </div>
+      <button class="btn-auth" onclick="doRegister()" id="btnReg">Registrieren / Register</button>
+      <div class="auth-err" id="regErr"></div>
+      <div class="auth-ok" id="regOk"></div>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="mainApp">
+
+  <div class="topbar">
+    <div class="topbar-left">
+      <div>
+        <div class="topbar-logo">DeutschAI Pro</div>
+        <div class="topbar-sub" id="topbar-sub">KI-Assistent für Deutschlehrer</div>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <button class="lang-btn" onclick="toggleLang()" id="langBtn">🇬🇧 EN</button>
+      <button class="user-btn" onclick="showTab('settings')">
+        <span id="userInitials">M</span> ▾
+      </button>
+    </div>
+  </div>
+
+  <div class="usage-bar">
+    <span id="usageLbl">Generierungen heute:</span>
+    <div class="usage-track">
+      <div class="usage-fill" id="usageFill" style="width:0%"></div>
+    </div>
+    <span id="usageCount">0 / 20</span>
+  </div>
+
+  <div class="tabs" id="mainTabs">
+    <button class="tab active" onclick="showTab('lesson')" id="tab-lesson">
+      <span class="tab-icon">📋</span> <span data-de="Stundenplan" data-en="Lesson plan">Stundenplan</span>
+    </button>
+    <button class="tab" onclick="showTab('exercises')" id="tab-exercises">
+      <span class="tab-icon">✏️</span> <span data-de="Übungen" data-en="Exercises">Übungen</span>
+    </button>
+    <button class="tab" onclick="showTab('texts')" id="tab-texts">
+      <span class="tab-icon">📖</span> <span data-de="Lesetexte" data-en="Reading">Lesetexte</span>
+    </button>
+    <button class="tab" onclick="showTab('thematic')" id="tab-thematic">
+      <span class="tab-icon">📅</span> <span data-de="Jahresplan" data-en="Year plan">Jahresplan</span>
+    </button>
+    <button class="tab" onclick="showTab('prompts')" id="tab-prompts">
+      <span class="tab-icon">🎨</span> <span data-de="KI-Prompts" data-en="AI Prompts">KI-Prompts</span>
+    </button>
+    <button class="tab" onclick="showTab('settings')" id="tab-settings">
+      <span class="tab-icon">⚙️</span> <span data-de="Einstellungen" data-en="Settings">Einstellungen</span>
+    </button>
+  </div>
+
+  <div class="content">
+
+    <!-- LESSON PLAN -->
+    <div class="panel active" id="panel-lesson">
+      <div class="upgrade-banner" id="upgrade-lesson">
+        <h4 data-de="Limit erreicht" data-en="Limit reached">Limit erreicht</h4>
+        <p data-de="Sie haben Ihr tägliches Limit erreicht. Upgraden Sie auf Pro für unbegrenzte Generierungen." data-en="You've reached your daily limit. Upgrade to Pro for unlimited generations.">Sie haben Ihr tägliches Limit erreicht.</p>
+        <button class="btn-upgrade" onclick="showTab('settings')">Upgrade →</button>
+      </div>
+      <div class="fg">
+        <div class="fr">
+          <label class="fl" data-de="Klasse / Jahrgang" data-en="Class / Grade">Klasse / Jahrgang</label>
+          <select id="ph-rocnik">
+            <option>5. Klasse (Grundschule)</option>
+            <option>6. Klasse (Grundschule)</option>
+            <option>7. Klasse (Grundschule)</option>
+            <option>8. Klasse (Grundschule)</option>
+            <option>9. Klasse (Grundschule)</option>
+            <option>1. Klasse (Mittelschule)</option>
+            <option>2. Klasse (Mittelschule)</option>
+            <option>3. Klasse (Mittelschule)</option>
+            <option>4. Klasse (Mittelschule)</option>
+          </select>
+        </div>
+        <div class="fr">
+          <label class="fl">GER / SERR</label>
+          <select id="ph-serr">
+            <option>A1</option><option>A2</option><option>B1</option><option>B2</option><option>C1</option>
+          </select>
+        </div>
+      </div>
+      <div class="fr">
+        <label class="fl" data-de="Stundenthema" data-en="Lesson topic">Stundenthema</label>
+        <input type="text" id="ph-tema" placeholder="z.B. Meine Familie, Freizeit, Reisen..."/>
+      </div>
+      <div class="fg">
+        <div class="fr">
+          <label class="fl" data-de="Dauer (Min.)" data-en="Duration (min.)">Dauer (Min.)</label>
+          <select id="ph-trvanie"><option>45</option><option>90</option><option>60</option></select>
+        </div>
+        <div class="fr">
+          <label class="fl" data-de="Stundentyp" data-en="Lesson type">Stundentyp</label>
+          <select id="ph-typ">
+            <option data-de="Einführungsstunde" data-en="Introduction">Einführungsstunde</option>
+            <option data-de="Übungsstunde" data-en="Practice">Übungsstunde</option>
+            <option data-de="Wiederholungsstunde" data-en="Revision">Wiederholungsstunde</option>
+            <option data-de="Kombiniert" data-en="Combined">Kombiniert</option>
+            <option data-de="Projektstunde" data-en="Project">Projektstunde</option>
+          </select>
+        </div>
+      </div>
+      <div class="fr">
+        <label class="fl" data-de="Lernziel (optional)" data-en="Learning goal (optional)">Lernziel (optional)</label>
+        <input type="text" id="ph-ciel" placeholder="z.B. SuS können Familienmitglieder beschreiben..."/>
+      </div>
+      <button class="btn-gen" id="btnPH" onclick="genLesson()">
+        <span>✦</span> <span data-de="Stundenplan generieren" data-en="Generate lesson plan">Stundenplan generieren</span>
+      </button>
+      <div id="result-ph"></div>
+    </div>
+
+    <!-- EXERCISES -->
+    <div class="panel" id="panel-exercises">
+      <div class="fg">
+        <div class="fr">
+          <label class="fl" data-de="Übungstyp" data-en="Exercise type">Übungstyp</label>
+          <select id="cv-typ">
+            <option data-de="Lückentexte" data-en="Gap filling">Lückentexte</option>
+            <option data-de="Multiple Choice (A/B/C)" data-en="Multiple choice">Multiple Choice</option>
+            <option data-de="Sätze ordnen" data-en="Word order">Sätze ordnen</option>
+            <option data-de="Übersetzung (SK→DE)" data-en="Translation (SK→DE)">Übersetzung SK→DE</option>
+            <option data-de="Übersetzung (DE→SK)" data-en="Translation (DE→SK)">Übersetzung DE→SK</option>
+            <option data-de="Wortschatz — Zuordnung" data-en="Vocabulary matching">Wortschatz-Zuordnung</option>
+            <option data-de="Grammatik — Deklination" data-en="Grammar — declension">Grammatik Deklination</option>
+            <option data-de="Grammatik — Konjugation" data-en="Grammar — conjugation">Grammatik Konjugation</option>
+            <option data-de="Fragen bilden" data-en="Form questions">Fragen bilden</option>
+            <option data-de="Rechtschreibung / Diktat" data-en="Spelling / Dictation">Rechtschreibung</option>
+          </select>
+        </div>
+        <div class="fr">
+          <label class="fl">GER / SERR</label>
+          <select id="cv-serr">
+            <option>A1</option><option>A2</option><option>B1</option><option>B2</option><option>C1</option>
+          </select>
+        </div>
+      </div>
+      <div class="fr">
+        <label class="fl" data-de="Thema / Grammatikpunkt" data-en="Topic / Grammar point">Thema / Grammatikpunkt</label>
+        <input type="text" id="cv-tema" placeholder="z.B. Präsens von sein, Familie, Modalverben..."/>
+      </div>
+      <div class="fg">
+        <div class="fr">
+          <label class="fl" data-de="Anzahl Aufgaben" data-en="Number of tasks">Anzahl Aufgaben</label>
+          <select id="cv-pocet">
+            <option>5</option><option>8</option><option>10</option><option>15</option><option>20</option>
+          </select>
+        </div>
+        <div class="fr">
+          <label class="fl" data-de="Klasse" data-en="Grade">Klasse</label>
+          <select id="cv-rocnik">
+            <option>5. Klasse</option><option>6. Klasse</option><option>7. Klasse</option>
+            <option>8. Klasse</option><option>9. Klasse</option>
+            <option>1. MS</option><option>2. MS</option><option>3. MS</option>
+          </select>
+        </div>
+      </div>
+      <div class="fr">
+        <label class="fl" data-de="Besondere Anforderungen (optional)" data-en="Special requirements (optional)">Besondere Anforderungen</label>
+        <textarea id="cv-poziadavky" placeholder="z.B. Lösungsschlüssel hinzufügen, schulischer Kontext..." rows="2"></textarea>
+      </div>
+      <button class="btn-gen" id="btnCV" onclick="genExercise()">
+        <span>✦</span> <span data-de="Übung generieren" data-en="Generate exercise">Übung generieren</span>
+      </button>
+      <div id="result-cv"></div>
+    </div>
+
+    <!-- READING TEXTS -->
+    <div class="panel" id="panel-texts">
+      <div class="fg">
+        <div class="fr">
+          <label class="fl" data-de="Texttyp" data-en="Text type">Texttyp</label>
+          <select id="tx-typ">
+            <option data-de="Erzählung / Geschichte" data-en="Story / Narrative">Erzählung</option>
+            <option data-de="Dialog / Gespräch" data-en="Dialogue">Dialog</option>
+            <option data-de="Personenbeschreibung" data-en="Person description">Personenbeschreibung</option>
+            <option data-de="Ortsbeschreibung" data-en="Place description">Ortsbeschreibung</option>
+            <option data-de="Zeitungsartikel" data-en="Newspaper article">Zeitungsartikel</option>
+            <option data-de="E-Mail / Nachricht" data-en="Email / Message">E-Mail / Nachricht</option>
+            <option data-de="Anzeige / Bekanntmachung" data-en="Notice / Ad">Anzeige</option>
+            <option data-de="Rezept" data-en="Recipe">Rezept</option>
+            <option data-de="Postkarte / Brief" data-en="Postcard / Letter">Postkarte / Brief</option>
+          </select>
+        </div>
+        <div class="fr">
+          <label class="fl">GER / SERR</label>
+          <select id="tx-serr">
+            <option>A1</option><option>A2</option><option>B1</option><option>B2</option><option>C1</option>
+          </select>
+        </div>
+      </div>
+      <div class="fr">
+        <label class="fl" data-de="Thema des Textes" data-en="Text topic">Thema des Textes</label>
+        <input type="text" id="tx-tema" placeholder="z.B. Urlaub in Österreich, Einkaufen, Hobby..."/>
+      </div>
+      <div class="fg">
+        <div class="fr">
+          <label class="fl" data-de="Textlänge" data-en="Text length">Textlänge</label>
+          <select id="tx-dlzka">
+            <option data-de="Kurz (~80 Wörter)" data-en="Short (~80 words)">Kurz (~80 Wörter)</option>
+            <option data-de="Mittel (~150 Wörter)" data-en="Medium (~150 words)">Mittel (~150 Wörter)</option>
+            <option data-de="Lang (~250 Wörter)" data-en="Long (~250 words)">Lang (~250 Wörter)</option>
+          </select>
+        </div>
+        <div class="fr">
+          <label class="fl" data-de="Zusätze" data-en="Extras">Zusätze</label>
+          <select id="tx-doplnky">
+            <option data-de="Nur Text" data-en="Text only">Nur Text</option>
+            <option data-de="Text + 5 Verständnisfragen" data-en="Text + comprehension questions">+ Fragen</option>
+            <option data-de="Text + Wörterliste" data-en="Text + vocabulary list">+ Wörterliste</option>
+            <option data-de="Text + Fragen + Wörterliste" data-en="Text + questions + vocabulary">+ Fragen + Wörter</option>
+          </select>
+        </div>
+      </div>
+      <button class="btn-gen" id="btnTX" onclick="genText()">
+        <span>✦</span> <span data-de="Text generieren" data-en="Generate text">Text generieren</span>
+      </button>
+      <div id="result-tx"></div>
+    </div>
+
+    <!-- THEMATIC / YEAR PLAN -->
+    <div class="panel" id="panel-thematic">
+      <div class="fg">
+        <div class="fr">
+          <label class="fl" data-de="Klasse / Jahrgang" data-en="Class / Grade">Klasse / Jahrgang</label>
+          <select id="tp-rocnik">
+            <option>5. Klasse (GS)</option><option>6. Klasse (GS)</option><option>7. Klasse (GS)</option>
+            <option>8. Klasse (GS)</option><option>9. Klasse (GS)</option>
+            <option>1. Klasse (MS)</option><option>2. Klasse (MS)</option>
+            <option>3. Klasse (MS)</option><option>4. Klasse (MS)</option>
+          </select>
+        </div>
+        <div class="fr">
+          <label class="fl">GER / SERR</label>
+          <select id="tp-serr">
+            <option>A1</option><option>A2</option><option>B1</option><option>B2</option><option>C1</option>
+          </select>
+        </div>
+      </div>
+      <div class="fg">
+        <div class="fr">
+          <label class="fl" data-de="Wochenstunden" data-en="Hours per week">Wochenstunden</label>
+          <select id="tp-dotacia">
+            <option data-de="2 Std./Woche" data-en="2 hrs/week">2 Std./Woche</option>
+            <option data-de="3 Std./Woche" data-en="3 hrs/week">3 Std./Woche</option>
+            <option data-de="4 Std./Woche" data-en="4 hrs/week">4 Std./Woche</option>
+            <option data-de="5 Std./Woche" data-en="5 hrs/week">5 Std./Woche</option>
+          </select>
+        </div>
+        <div class="fr">
+          <label class="fl" data-de="Lehrwerk (optional)" data-en="Textbook (optional)">Lehrwerk (optional)</label>
+          <input type="text" id="tp-ucebnica" placeholder="z.B. Magnet A1, Deutsch.com..."/>
+        </div>
+      </div>
+      <div class="fr">
+        <label class="fl" data-de="Besondere Anforderungen" data-en="Special requirements">Besondere Anforderungen</label>
+        <textarea id="tp-poziadavky" placeholder="z.B. Kulturelle Landeskunde betonen, Projektunterricht einbeziehen..." rows="2"></textarea>
+      </div>
+      <button class="btn-gen" id="btnTP" onclick="genThematic()">
+        <span>✦</span> <span data-de="Jahresplan generieren" data-en="Generate year plan">Jahresplan generieren</span>
+      </button>
+      <div id="result-tp"></div>
+    </div>
+
+    <!-- AI IMAGE PROMPTS -->
+    <div class="panel" id="panel-prompts">
+      <div class="card">
+        <div class="card-title">🎨 <span data-de="KI-Bildprompt-Generator" data-en="AI image prompt generator">KI-Bildprompt-Generator</span></div>
+        <p style="font-size:13px;color:var(--txt2)" data-de="Generiert fertige Prompts für Midjourney, DALL-E, Adobe Firefly oder Stable Diffusion." data-en="Generates ready-to-use prompts for Midjourney, DALL-E, Adobe Firefly or Stable Diffusion.">Generiert fertige Prompts für Midjourney, DALL-E, Adobe Firefly oder Stable Diffusion.</p>
+      </div>
+      <div class="fg">
+        <div class="fr">
+          <label class="fl" data-de="Bildtyp" data-en="Image type">Bildtyp</label>
+          <select id="img-typ">
+            <option data-de="Illustration zum Text" data-en="Text illustration">Illustration zum Text</option>
+            <option data-de="Vokabelkarte (Flashcard)" data-en="Vocabulary card">Vokabelkarte</option>
+            <option data-de="Stadtplan / Karte" data-en="City map">Stadtplan / Karte</option>
+            <option data-de="Bildbetrachtungsszene" data-en="Picture description scene">Bildbetrachtung</option>
+            <option data-de="Grammatik-Infografik" data-en="Grammar infographic">Grammatik-Infografik</option>
+            <option data-de="Klassenzimmer-Poster" data-en="Classroom poster">Klassenzimmer-Poster</option>
+            <option data-de="Comic / Strip" data-en="Comic / Strip">Comic / Strip</option>
+          </select>
+        </div>
+        <div class="fr">
+          <label class="fl" data-de="Stil" data-en="Style">Stil</label>
+          <select id="img-styl">
+            <option data-de="Schulillustration (bunt, freundlich)" data-en="School illustration (colourful)">Schulillustration</option>
+            <option data-de="Minimalistisch" data-en="Minimalist">Minimalistisch</option>
+            <option data-de="Fotorealistisch" data-en="Photorealistic">Fotorealistisch</option>
+            <option data-de="Comic / Cartoon" data-en="Comic / Cartoon">Comic / Cartoon</option>
+            <option data-de="Aquarell" data-en="Watercolour">Aquarell</option>
+            <option data-de="Infografisch (flach)" data-en="Infographic (flat)">Infografisch</option>
+          </select>
+        </div>
+      </div>
+      <div class="fr">
+        <label class="fl" data-de="Inhaltsbeschreibung" data-en="Content description">Inhaltsbeschreibung</label>
+        <textarea id="img-popis" placeholder="z.B. Deutsche Familie beim Frühstück in der Küche, typisch deutsches Essen auf dem Tisch..." rows="3"></textarea>
+      </div>
+      <div class="fg">
+        <div class="fr">
+          <label class="fl" data-de="Zielgruppe" data-en="Target group">Zielgruppe</label>
+          <select id="img-vek">
+            <option data-de="Kinder (6–10 J.)" data-en="Children (6–10)">Kinder (6–10 J.)</option>
+            <option data-de="Jüngere SuS (11–13 J.)" data-en="Younger pupils (11–13)">Jüngere SuS</option>
+            <option data-de="Ältere SuS (14–18 J.)" data-en="Older pupils (14–18)">Ältere SuS</option>
+            <option data-de="Erwachsene" data-en="Adults">Erwachsene</option>
+          </select>
+        </div>
+        <div class="fr">
+          <label class="fl" data-de="Format / Seitenverhältnis" data-en="Format / Aspect ratio">Format</label>
+          <select id="img-format">
+            <option>Querformat (16:9)</option>
+            <option>Hochformat (9:16)</option>
+            <option>Quadrat (1:1)</option>
+            <option>A4 Hochformat</option>
+          </select>
+        </div>
+      </div>
+      <button class="btn-gen" id="btnIMG" onclick="genImagePrompt()">
+        <span>✦</span> <span data-de="Prompt generieren" data-en="Generate prompt">Prompt generieren</span>
+      </button>
+      <div id="result-img"></div>
+    </div>
+
+    <!-- SETTINGS -->
+    <div class="panel" id="panel-settings">
+      <div class="card">
+        <div class="card-title">👤 <span data-de="Mein Konto" data-en="My account">Mein Konto</span></div>
+        <div class="settings-row">
+          <span class="settings-label" data-de="Name" data-en="Name">Name</span>
+          <span class="settings-value" id="set-name">—</span>
+        </div>
+        <div class="settings-row">
+          <span class="settings-label">E-Mail</span>
+          <span class="settings-value" id="set-email">—</span>
+        </div>
+        <div class="settings-row">
+          <span class="settings-label" data-de="Schule" data-en="School">Schule</span>
+          <span class="settings-value" id="set-school">—</span>
+        </div>
+        <div class="settings-row">
+          <span class="settings-label" data-de="Plan" data-en="Plan">Plan</span>
+          <span class="settings-value" id="set-plan">—</span>
+        </div>
+        <div class="settings-row">
+          <span class="settings-label" data-de="Generierungen heute" data-en="Generations today">Generierungen heute</span>
+          <span class="settings-value" id="set-usage">—</span>
+        </div>
+      </div>
+
+      <div class="info-grid">
+        <div class="info-card">
+          <div class="num" id="stat-total">0</div>
+          <div class="lbl" data-de="Generierungen gesamt" data-en="Total generations">Gesamt</div>
+        </div>
+        <div class="info-card">
+          <div class="num" id="stat-today">0</div>
+          <div class="lbl" data-de="Heute" data-en="Today">Heute</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">💎 <span data-de="Preispläne" data-en="Pricing plans">Preispläne</span></div>
+        <div class="price-grid">
+          <div class="price-card">
+            <div class="price-badge" data-de="Kostenlos" data-en="Free">Kostenlos</div>
+            <div class="price-amount">0€</div>
+            <div class="price-period" data-de="/Monat" data-en="/month">/Monat</div>
+            <ul class="price-features">
+              <li data-de="20 Generierungen/Tag" data-en="20 gen./day">20 Gen./Tag</li>
+              <li data-de="Alle 5 Module" data-en="All 5 modules">Alle 5 Module</li>
+              <li data-de="Community-Support" data-en="Community support">Community</li>
+            </ul>
+            <button class="btn-price outline" data-de="Aktueller Plan" data-en="Current plan">Aktueller Plan</button>
+          </div>
+          <div class="price-card featured">
+            <div class="price-badge" style="background:var(--blue);color:#fff">Pro</div>
+            <div class="price-amount">7€</div>
+            <div class="price-period" data-de="/Monat" data-en="/month">/Monat</div>
+            <ul class="price-features">
+              <li data-de="Unbegrenzt" data-en="Unlimited">Unbegrenzt</li>
+              <li data-de="Alle 5 Module" data-en="All 5 modules">Alle 5 Module</li>
+              <li data-de="Priorität-Support" data-en="Priority support">Priorität</li>
+              <li data-de="Export PDF/Word" data-en="PDF/Word export">Export PDF</li>
+            </ul>
+            <button class="btn-price" onclick="alert('Stripe Checkout — integration coming soon')" data-de="Jetzt upgraden" data-en="Upgrade now">Jetzt upgraden</button>
+          </div>
+        </div>
+      </div>
+
+      <button class="btn-logout" onclick="doLogout()">
+        <span data-de="Abmelden / Sign out" data-en="Sign out">Abmelden / Sign out</span>
+      </button>
+    </div>
+
+  </div>
+</div>
+
+<script>
+const SYSTEM_PROMPT_DE = `Du bist ein erfahrener Assistent für Deutschlehrer an Schulen in der Slowakei, Tschechien, Polen, Österreich und Deutschland.
+Du antwortest auf Deutsch, Beispiele und Übungen sind auf Deutsch.
+Du hältst immer das GER-Niveau ein. Deine Ausgaben sind direkt im Unterricht verwendbar.
+Formatiere übersichtlich. Verwende pädagogische Fachbegriffe.`;
+
+const SYSTEM_PROMPT_EN = `You are an expert assistant for German language teachers in schools across Slovakia, Czech Republic, Poland, Austria and Germany.
+You respond in English, but all examples and exercises are in German.
+Always respect the CEFR level. Outputs must be directly usable in the classroom.
+Format clearly using standard pedagogical terminology.`;
+
+let lang = 'de';
+let user = null;
+let usageToday = 0;
+const DAILY_LIMIT = 20;
+
+const T = {
+  de:{
+    tagline:'KI-Assistent für Deutschlehrer',
+    usageLbl:'Generierungen heute:',
+    generating:'Generiere...',
+    result:'Generiertes Material',
+    copy:'📋 Kopieren',
+    copied:'✓ Kopiert',
+    err_limit:'Tageslimit erreicht. Upgraden Sie auf Pro für unbegrenzte Generierungen.',
+    err_api:'Fehler: ',
+    err_login:'E-Mail oder Passwort falsch.',
+    err_reg:'Bitte alle Felder ausfüllen.',
+    ok_reg:'Registrierung erfolgreich! Bitte anmelden.',
+    prompt_lbl:'🎨 Prompt für KI-Bildgenerator',
+    prompt_note:'Kopieren Sie diesen Prompt und fügen Sie ihn in Midjourney, DALL-E oder Adobe Firefly ein.',
+  },
+  en:{
+    tagline:'AI Assistant for German teachers',
+    usageLbl:'Generations today:',
+    generating:'Generating...',
+    result:'Generated material',
+    copy:'📋 Copy',
+    copied:'✓ Copied',
+    err_limit:'Daily limit reached. Upgrade to Pro for unlimited generations.',
+    err_api:'Error: ',
+    err_login:'Email or password incorrect.',
+    err_reg:'Please fill in all fields.',
+    ok_reg:'Registration successful! Please sign in.',
+    prompt_lbl:'🎨 Prompt for AI image generator',
+    prompt_note:'Copy this prompt and paste it into Midjourney, DALL-E or Adobe Firefly.',
+  }
+};
+
+function t(key){ return T[lang][key] || key; }
+
+function toggleLang(){
+  lang = lang==='de' ? 'en' : 'de';
+  document.getElementById('langBtn').textContent = lang==='de' ? '🇬🇧 EN' : '🇩🇪 DE';
+  document.getElementById('topbar-sub').textContent = t('tagline');
+  document.getElementById('usageLbl').textContent = t('usageLbl');
+  document.querySelectorAll('[data-'+lang+']').forEach(el=>{
+    el.textContent = el.getAttribute('data-'+lang);
+  });
+  document.querySelectorAll('select option[data-'+lang+']').forEach(opt=>{
+    opt.textContent = opt.getAttribute('data-'+lang);
+  });
+}
+
+function showTab(id){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.getElementById('tab-'+id)?.classList.add('active');
+  document.getElementById('panel-'+id)?.classList.add('active');
+}
+
+function switchAuthTab(tab){
+  document.querySelectorAll('.auth-tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.auth-form').forEach(f=>f.classList.remove('active'));
+  document.getElementById('tab-'+tab).classList.add('active');
+  document.getElementById('form-'+tab).classList.add('active');
+}
+
+function fillDemo(){
+  document.getElementById('loginEmail').value='demo@deutschai.pro';
+  document.getElementById('loginPass').value='demo1234';
+}
+
+function doLogin(){
+  const email = document.getElementById('loginEmail').value.trim();
+  const pass = document.getElementById('loginPass').value;
+  const users = JSON.parse(localStorage.getItem('dai_users')||'{}');
+  const demo = {email:'demo@deutschai.pro',name:'Demo User',school:'Demo School',plan:'free'};
+
+  let found = null;
+  if(email==='demo@deutschai.pro' && pass==='demo1234') found=demo;
+  else if(users[email] && users[email].pass===btoa(pass)) found=users[email];
+
+  if(!found){
+    const e=document.getElementById('loginErr');
+    e.textContent=t('err_login'); e.style.display='block'; return;
+  }
+  user=found;
+  localStorage.setItem('dai_session',JSON.stringify(found));
+  loadUsage();
+  enterApp();
+}
+
+function doRegister(){
+  const name=document.getElementById('regName').value.trim();
+  const email=document.getElementById('regEmail').value.trim();
+  const pass=document.getElementById('regPass').value;
+  const school=document.getElementById('regSchool').value.trim();
+  const e=document.getElementById('regErr');
+  const ok=document.getElementById('regOk');
+  e.style.display='none'; ok.style.display='none';
+  if(!name||!email||!pass||pass.length<8){
+    e.textContent=t('err_reg'); e.style.display='block'; return;
+  }
+  const users=JSON.parse(localStorage.getItem('dai_users')||'{}');
+  users[email]={email,name,school,plan:'free',pass:btoa(pass)};
+  localStorage.setItem('dai_users',JSON.stringify(users));
+  ok.textContent=t('ok_reg'); ok.style.display='block';
+  setTimeout(()=>switchAuthTab('login'),1500);
+}
+
+function loadUsage(){
+  const today=new Date().toDateString();
+  const u=JSON.parse(localStorage.getItem('dai_usage')||'{}');
+  if(u.date!==today){usageToday=0;}
+  else{usageToday=u.count||0;}
+  updateUsageBar();
+}
+
+function saveUsage(){
+  localStorage.setItem('dai_usage',JSON.stringify({date:new Date().toDateString(),count:usageToday}));
+  const stats=JSON.parse(localStorage.getItem('dai_stats')||'{"total":0}');
+  stats.total=(stats.total||0)+1;
+  localStorage.setItem('dai_stats',JSON.stringify(stats));
+  updateUsageBar();
+  updateStats();
+}
+
+function updateUsageBar(){
+  const pct=Math.min(100,(usageToday/DAILY_LIMIT)*100);
+  const fill=document.getElementById('usageFill');
+  fill.style.width=pct+'%';
+  fill.className='usage-fill'+(pct>=90?' danger':pct>=70?' warn':'');
+  document.getElementById('usageCount').textContent=usageToday+' / '+DAILY_LIMIT;
+  document.getElementById('set-usage').textContent=usageToday+' / '+DAILY_LIMIT;
+  document.getElementById('stat-today').textContent=usageToday;
+}
+
+function updateStats(){
+  const stats=JSON.parse(localStorage.getItem('dai_stats')||'{"total":0}');
+  document.getElementById('stat-total').textContent=stats.total||0;
+}
+
+function enterApp(){
+  document.getElementById('authScreen').style.display='none';
+  document.getElementById('mainApp').style.display='flex';
+  document.getElementById('userInitials').textContent=(user.name||'U')[0].toUpperCase();
+  document.getElementById('set-name').textContent=user.name||'—';
+  document.getElementById('set-email').textContent=user.email||'—';
+  document.getElementById('set-school').textContent=user.school||'—';
+  document.getElementById('set-plan').textContent=user.plan==='pro'?'Pro ✓':'Free';
+  updateStats();
+}
+
+function doLogout(){
+  localStorage.removeItem('dai_session');
+  user=null;
+  document.getElementById('mainApp').style.display='none';
+  document.getElementById('authScreen').style.display='flex';
+}
+
+function v(id){return document.getElementById(id).value.trim();}
+
+async function callAPI(prompt, btnId, resultId, isPrompt=false){
+  if(usageToday>=DAILY_LIMIT && user?.plan!=='pro'){
+    document.getElementById(resultId).innerHTML=`<div class="status err">${t('err_limit')}</div>`;
+    return;
+  }
+  const btn=document.getElementById(btnId);
+  const origHTML=btn.innerHTML;
+  btn.disabled=true;
+  btn.innerHTML=`<div class="spin"></div> ${t('generating')}`;
+  document.getElementById(resultId).innerHTML=`<div class="status loading">...</div>`;
+
+  const apiKey = '%%API_KEY%%';
+
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json','x-api-key':apiKey,'anthropic-version':'2023-06-01'},
+      body:JSON.stringify({
+        model:'claude-sonnet-4-6',
+        max_tokens:2000,
+        system: lang==='de' ? SYSTEM_PROMPT_DE : SYSTEM_PROMPT_EN,
+        messages:[{role:'user',content:prompt}]
+      })
+    });
+    const data=await res.json();
+    if(data.error) throw new Error(data.error.message);
+    const text=data.content?.[0]?.text||'';
+    usageToday++;
+    saveUsage();
+    renderResult(resultId, text, isPrompt);
+  }catch(e){
+    document.getElementById(resultId).innerHTML=`<div class="status err">${t('err_api')}${e.message}</div>`;
+  }finally{
+    btn.disabled=false;
+    btn.innerHTML=origHTML;
+  }
+}
+
+function renderResult(id, text, isPrompt=false){
+  const el=document.getElementById(id);
+  const escaped=text.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+
+  if(isPrompt){
+    el.innerHTML=`
+      <div class="prompt-card">
+        <h4>${t('prompt_lbl')}</h4>
+        <div class="prompt-body" id="${id}-body">${escaped}</div>
+        <div style="display:flex;gap:8px;margin-top:8px">
+          <button class="btn-icon" onclick="copyEl('${id}-body')">${t('copy')}</button>
+        </div>
+        <p class="prompt-note">${t('prompt_note')}</p>
+      </div>`;
+  } else {
+    el.innerHTML=`
+      <div class="result">
+        <div class="result-hd">
+          <span class="result-lbl">${t('result')}</span>
+          <div class="result-actions">
+            <button class="btn-icon" onclick="copyEl('${id}-body')">${t('copy')}</button>
+          </div>
+        </div>
+        <div class="result-body" id="${id}-body">${escaped}</div>
+      </div>`;
+  }
+}
+
+function copyEl(id){
+  const el=document.getElementById(id);
+  navigator.clipboard.writeText(el.innerText).then(()=>{
+    const btn=el.closest('.result,.prompt-card').querySelector('.btn-icon');
+    const orig=btn.textContent;
+    btn.textContent=t('copied');
+    setTimeout(()=>btn.textContent=orig,2000);
+  });
+}
+
+async function genLesson(){
+  const prompt = lang==='de' ?
+    `Erstelle einen detaillierten Unterrichtsplan für Deutsch:
+Klasse: ${v('ph-rocnik')} | GER-Niveau: ${v('ph-serr')} | Thema: ${v('ph-tema')}
+Dauer: ${v('ph-trvanie')} Min. | Stundentyp: ${v('ph-typ')}
+${v('ph-ciel') ? 'Lernziel: '+v('ph-ciel') : ''}
+
+Der Plan muss enthalten:
+1. Kopfzeile (Fach, Klasse, Thema, Dauer, Ziele)
+2. Zeitstruktur mit konkreten Aktivitäten und Zeitplanung
+3. Für jede Phase: Aktivität, Sozialform, Materialien, Zeit
+4. Mind. 2-3 konkrete Beispiele/Übungen direkt im Text
+5. Bewertung und Schluss
+6. Differenzierung für schwächere/stärkere Schüler` :
+    `Create a detailed lesson plan for German language teaching:
+Class: ${v('ph-rocnik')} | CEFR level: ${v('ph-serr')} | Topic: ${v('ph-tema')}
+Duration: ${v('ph-trvanie')} min. | Lesson type: ${v('ph-typ')}
+${v('ph-ciel') ? 'Learning goal: '+v('ph-ciel') : ''}
+
+The plan must include:
+1. Header (subject, class, topic, duration, goals)
+2. Time structure with concrete activities and timing
+3. For each phase: activity, social form, materials, time
+4. At least 2-3 concrete examples/exercises in the text
+5. Assessment and closure
+6. Differentiation for weaker/stronger pupils`;
+
+  await callAPI(prompt,'btnPH','result-ph');
+}
+
+async function genExercise(){
+  const prompt = lang==='de' ?
+    `Erstelle eine Übung für den Deutschunterricht:
+Übungstyp: ${v('cv-typ')} | GER: ${v('cv-serr')} | Klasse: ${v('cv-rocnik')}
+Thema/Grammatikpunkt: ${v('cv-tema')} | Anzahl: ${v('cv-pocet')} Aufgaben
+${v('cv-poziadavky') ? 'Besondere Anforderungen: '+v('cv-poziadavky') : ''}
+
+Anforderungen: Sprachlich korrekte, niveaugerechte Beispiele. Anweisungen auf Deutsch und Slowakisch. Lösungsschlüssel am Ende. Druckfertig.` :
+    `Create an exercise for German language teaching:
+Type: ${v('cv-typ')} | CEFR: ${v('cv-serr')} | Class: ${v('cv-rocnik')}
+Topic/Grammar: ${v('cv-tema')} | Number: ${v('cv-pocet')} tasks
+${v('cv-poziadavky') ? 'Special requirements: '+v('cv-poziadavky') : ''}
+
+Requirements: All examples must be linguistically correct and level-appropriate. Instructions in German and English. Answer key at the end. Print-ready.`;
+
+  await callAPI(prompt,'btnCV','result-cv');
+}
+
+async function genText(){
+  const prompt = lang==='de' ?
+    `Erstelle einen Lesetext für den Deutschunterricht:
+Texttyp: ${v('tx-typ')} | GER: ${v('tx-serr')} | Thema: ${v('tx-tema')}
+Textlänge: ${v('tx-dlzka')} | Zusätze: ${v('tx-doplnky')}
+
+Anforderungen: Dem GER-Niveau entsprechende Wörter und Grammatik. Authentische deutsche Realien und Kulturelemente. Für Schüler interessant und motivierend. Fragen auf Deutsch. Wörterliste: deutsches Wort — slowakische Übersetzung.` :
+    `Create a reading text for German language teaching:
+Text type: ${v('tx-typ')} | CEFR: ${v('tx-serr')} | Topic: ${v('tx-tema')}
+Length: ${v('tx-dlzka')} | Extras: ${v('tx-doplnky')}
+
+Requirements: Vocabulary and grammar matching the CEFR level. Include authentic German cultural elements. Interesting and motivating for pupils. Questions in German. Vocabulary list: German word — English translation.`;
+
+  await callAPI(prompt,'btnTX','result-tx');
+}
+
+async function genThematic(){
+  const prompt = lang==='de' ?
+    `Erstelle einen Jahresplan für den Deutschunterricht:
+Klasse: ${v('tp-rocnik')} | GER: ${v('tp-serr')} | Wochenstunden: ${v('tp-dotacia')}
+${v('tp-ucebnica') ? 'Lehrwerk: '+v('tp-ucebnica') : ''}
+${v('tp-poziadavky') ? 'Besondere Anforderungen: '+v('tp-poziadavky') : ''}
+
+Der Plan muss enthalten:
+1. Alle Themeneinheiten für das gesamte Schuljahr (September–Juni)
+2. Je Einheit: Thema, Stundenzahl, Sprachfunktionen, Grammatik, Wortschatz, GER-Kompetenzen
+3. Monatsübersicht
+4. Gesamtstundenzahl entsprechend der Dotierung (ca. 33 Schulwochen × Wochenstunden)
+5. Klassenarbeiten und Wiederholungsstunden einplanen
+
+Übersichtliche Tabelle oder strukturierte Liste.` :
+    `Create an annual thematic plan for German language teaching:
+Class: ${v('tp-rocnik')} | CEFR: ${v('tp-serr')} | Weekly hours: ${v('tp-dotacia')}
+${v('tp-ucebnica') ? 'Textbook: '+v('tp-ucebnica') : ''}
+${v('tp-poziadavky') ? 'Special requirements: '+v('tp-poziadavky') : ''}
+
+The plan must include:
+1. All thematic units for the entire school year (September–June)
+2. Per unit: topic, number of hours, language functions, grammar, vocabulary, CEFR competences
+3. Monthly overview
+4. Total hours matching the allocation (approx. 33 school weeks × weekly hours)
+5. Include tests and revision lessons
+
+Clear table or structured list.`;
+
+  await callAPI(prompt,'btnTP','result-tp');
+}
+
+async function genImagePrompt(){
+  const prompt = lang==='de' ?
+    `Generiere einen professionellen Prompt für einen KI-Bildgenerator (Midjourney / DALL-E / Stable Diffusion / Adobe Firefly).
+
+Bildtyp: ${v('img-typ')} | Stil: ${v('img-styl')}
+Inhalt: ${v('img-popis')}
+Zielgruppe: ${v('img-vek')} | Format: ${v('img-format')}
+
+Generiere:
+1. ENGLISCHER PROMPT (für Midjourney/DALL-E) — detailliert, mit technischen Stilparametern
+2. DEUTSCHE BESCHREIBUNG — was der Prompt zeigt, wie man ihn verwendet
+3. VARIANTEN — 2 alternative Promptversionen (eine einfacher, eine detaillierter)
+4. TIPPS — wie man den Prompt für verschiedene Tools anpasst (Midjourney vs DALL-E vs Firefly)
+
+Der Prompt muss für Bildungszwecke geeignet sein, kein unangemessener Inhalt.` :
+    `Generate a professional prompt for an AI image generator (Midjourney / DALL-E / Stable Diffusion / Adobe Firefly).
+
+Image type: ${v('img-typ')} | Style: ${v('img-styl')}
+Content: ${v('img-popis')}
+Target group: ${v('img-vek')} | Format: ${v('img-format')}
+
+Generate:
+1. ENGLISH PROMPT (for Midjourney/DALL-E) — detailed, with technical style parameters
+2. ENGLISH DESCRIPTION — what the prompt shows, how to use it
+3. VARIANTS — 2 alternative prompt versions (one simpler, one more detailed)
+4. TIPS — how to adapt the prompt for different tools (Midjourney vs DALL-E vs Firefly)
+
+The prompt must be suitable for educational purposes, no inappropriate content.`;
+
+  await callAPI(prompt,'btnIMG','result-img',true);
+}
+
+// Auto-login from session
+const session=localStorage.getItem('dai_session');
+if(session){
+  try{
+    user=JSON.parse(session);
+    loadUsage();
+    enterApp();
+  }catch(e){localStorage.removeItem('dai_session');}
+}
+</script>
+</body>
+</html>
